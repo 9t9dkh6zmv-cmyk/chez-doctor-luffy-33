@@ -3290,7 +3290,84 @@ function renderCart() {
      CALCUL TOTAL
   ========================= */
 
-  let total = 0;
+  /* =========================
+   CALCUL DU TOTAL
+========================= */
+
+let baseTotal = 0;
+
+cart.forEach(function(item) {
+  baseTotal += item.price * item.count;
+});
+
+let finalTotal = baseTotal;
+let discountHTML = "";
+
+if (deliveryMode === "meetup") {
+  finalTotal = Math.max(0, baseTotal - 10);
+  discountHTML = `
+    <div style="
+      margin-top:10px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font-size:14px;
+      color:#ff8b8b;
+    ">
+      <span>Réduction Meet-Up</span>
+      <span>-10.00 €</span>
+    </div>
+  `;
+}
+
+/* =========================
+   CARTE TOTAL
+========================= */
+
+const totalHTML = `
+
+  <div style="
+    width:100%;
+    box-sizing:border-box;
+    padding:18px;
+    margin:0 0 14px 0;
+    border-radius:18px;
+    background:rgba(15,15,15,.88);
+    border:1px solid rgba(225,6,6,.55);
+    box-shadow:none;
+  ">
+
+    <div style="
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:15px;
+    ">
+
+      <span style="
+        font-size:18px;
+        font-weight:bold;
+      ">
+        TOTAL
+      </span>
+
+      <span id="cart-total-value" style="
+        color:#e10606;
+        font-size:22px;
+        font-weight:bold;
+      ">
+        ${finalTotal.toFixed(2)} €
+      </span>
+
+    </div>
+
+    <div id="discount-line">
+      ${discountHTML}
+    </div>
+
+  </div>
+
+`;
 
 
   /* =========================
@@ -3801,111 +3878,86 @@ function selectDeliveryMode(mode) {
 
   deliveryMode = mode;
 
+  const meetupButton = document.getElementById('meetup-button');
+  const deliveryButton = document.getElementById('delivery-button');
+  const options = document.getElementById('order-options');
+  const addressContainer = document.getElementById('address-container');
+  const help = document.getElementById('order-help');
+  const totalElement = document.getElementById('cart-total-value');
+  const discountLine = document.getElementById('discount-line');
 
-  const meetupButton =
-    document.getElementById('meetup-button');
+  if (!meetupButton || !deliveryButton || !options) return;
 
-  const deliveryButton =
-    document.getElementById('delivery-button');
+  // Reset style des boutons
+  meetupButton.style.background = "#181818";
+  meetupButton.style.borderColor = "#3b3b3b";
+  meetupButton.style.boxShadow = "none";
 
-  const options =
-    document.getElementById('order-options');
+  deliveryButton.style.background = "#181818";
+  deliveryButton.style.borderColor = "#3b3b3b";
+  deliveryButton.style.boxShadow = "none";
 
-  const addressContainer =
-    document.getElementById('address-container');
+  // Afficher les options
+  options.style.display = "block";
 
-  const help =
-    document.getElementById('order-help');
+  // Calcul du total de base
+  let baseTotal = 0;
+  cart.forEach(function(item) {
+    baseTotal += item.price * item.count;
+  });
 
+  let finalTotal = baseTotal;
+  let discountHTML = "";
 
-  if (
-    !meetupButton ||
-    !deliveryButton ||
-    !options
-  ) {
-    return;
-  }
-
-
-  /* ÉTAT NORMAL */
-
-  meetupButton.style.background =
-    "#181818";
-
-  meetupButton.style.borderColor =
-    "#3b3b3b";
-
-  meetupButton.style.boxShadow =
-    "none";
-
-
-  deliveryButton.style.background =
-    "#181818";
-
-  deliveryButton.style.borderColor =
-    "#3b3b3b";
-
-  deliveryButton.style.boxShadow =
-    "none";
-
-
-  /* AFFICHER LES OPTIONS */
-
-  options.style.display =
-    "block";
-
-
-  /* =========================
-     MEET-UP
-  ========================= */
-
+  // ========== MEET-UP ==========
   if (mode === "meetup") {
 
-    meetupButton.style.background =
-      "linear-gradient(135deg, #a00000, #e10606)";
+    meetupButton.style.background = "linear-gradient(135deg, #a00000, #e10606)";
+    meetupButton.style.borderColor = "#ff5555";
+    meetupButton.style.boxShadow = "0 0 18px rgba(225,6,6,.35)";
 
-    meetupButton.style.borderColor =
-      "#ff5555";
+    addressContainer.style.display = "none";
+    help.textContent = "Choisis l'heure souhaitée pour le Meet-Up.";
 
-    meetupButton.style.boxShadow =
-      "0 0 18px rgba(225,6,6,.35)";
+    finalTotal = Math.max(0, baseTotal - 10);
 
-
-    addressContainer.style.display =
-      "none";
-
-
-    help.textContent =
-      "Choisis l'heure souhaitée pour le Meet-Up.";
-
+    discountHTML = `
+      <div style="
+        margin-top:10px;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        font-size:14px;
+        color:#ff8b8b;
+      ">
+        <span>Réduction Meet-Up</span>
+        <span>-10.00 €</span>
+      </div>
+    `;
   }
 
-
-  /* =========================
-     LIVRAISON
-  ========================= */
-
+  // ========== LIVRAISON ==========
   if (mode === "delivery") {
 
-    deliveryButton.style.background =
-      "linear-gradient(135deg, #a00000, #e10606)";
+    deliveryButton.style.background = "linear-gradient(135deg, #a00000, #e10606)";
+    deliveryButton.style.borderColor = "#ff5555";
+    deliveryButton.style.boxShadow = "0 0 18px rgba(225,6,6,.35)";
 
-    deliveryButton.style.borderColor =
-      "#ff5555";
+    addressContainer.style.display = "block";
+    help.textContent = "Renseigne ton adresse de livraison.";
 
-    deliveryButton.style.boxShadow =
-      "0 0 18px rgba(225,6,6,.35)";
-
-
-    addressContainer.style.display =
-      "block";
-
-
-    help.textContent =
-      "Renseigne ton adresse de livraison.";
-
+    finalTotal = baseTotal;
+    discountHTML = "";
   }
 
+  // Mise à jour du total + de la ligne de réduction
+  if (totalElement) {
+    totalElement.textContent = finalTotal.toFixed(2) + " €";
+  }
+
+  if (discountLine) {
+    discountLine.innerHTML = discountHTML;
+  }
 }
 
 
