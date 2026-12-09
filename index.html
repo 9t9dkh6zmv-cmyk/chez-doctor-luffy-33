@@ -3371,10 +3371,10 @@ const totalHTML = `
 
 
   /* =========================
-     CARTE PRODUITS
-  ========================= */
+   CARTE PRODUITS
+========================= */
 
-  let productsHTML = `
+let productsHTML = `
 
   <div style="
     width:100%;
@@ -3389,186 +3389,115 @@ const totalHTML = `
 
 `;
 
-  cart.forEach(function(item, index) {
+let baseTotal = 0;
 
-    const subtotal =
-      item.price * item.count;
+cart.forEach(function(item, index) {
 
-    total += subtotal;
-
-
-    productsHTML += `
-
-      <div style="
-        padding:15px 0;
-        border-bottom:1px solid rgba(255,255,255,.10);
-      ">
-
-        <div style="
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
-  gap:10px;
-">
-
-  <div style="
-    min-width:0;
-  ">
-
-    <div style="
-      font-size:17px;
-      font-weight:bold;
-      margin-bottom:6px;
-    ">
-      ${item.name}
-    </div>
-
-    <div style="
-      opacity:.65;
-      font-size:14px;
-    ">
-      Format :
-      <strong>
-        ${item.quantity}
-      </strong>
-    </div>
-
-  </div>
-
-
-  <strong style="
-    font-size:17px;
-    white-space:nowrap;
-  ">
-    ${subtotal.toFixed(2)} €
-  </strong>
-
-</div>
-
-
-        <div style="
-          display:flex;
-          justify-content:space-between;
-          align-items:center;
-          margin-top:14px;
-        ">
-
-          <div style="
-            display:flex;
-            align-items:center;
-          ">
-
-            <button
-              onclick="decreaseItem(${index})"
-              style="
-                width:38px;
-                height:38px;
-                border:none;
-                border-radius:10px;
-                background:#222;
-                color:white;
-                font-size:22px;
-              "
-            >
-              −
-            </button>
-
-            <strong style="
-              display:inline-block;
-              width:40px;
-              text-align:center;
-              font-size:16px;
-            ">
-              ${item.count}
-            </strong>
-
-            <button
-              onclick="increaseItem(${index})"
-              style="
-                width:38px;
-                height:38px;
-                border:none;
-                border-radius:10px;
-                background:#e10606;
-                color:white;
-                font-size:22px;
-              "
-            >
-              +
-            </button>
-
-          </div>
-
-
-          <button
-            onclick="removeItem(${index})"
-            style="
-              padding:8px 11px;
-              border-radius:9px;
-              background:transparent;
-              color:#ff5555;
-              border:1px solid #ff5555;
-              font-size:12px;
-              font-weight:bold;
-            "
-          >
-            🗑️ SUPPRIMER
-          </button>
-
-        </div>
-
-      </div>
-
-    `;
-
-  });
-
+  const subtotal = item.price * item.count;
+  baseTotal += subtotal;
 
   productsHTML += `
 
-    </div>
-
-  `;
-
-
-  /* =========================
-     CARTE TOTAL
-  ========================= */
-
-  const totalHTML = `
-
     <div style="
-      width:100%;
-      box-sizing:border-box;
-      padding:18px;
-      margin:0 0 14px 0;
-      border-radius:18px;
-      background:rgba(15,15,15,.88);
-      border:1px solid rgba(225,6,6,.55);
-      box-shadow:none;
+      padding:15px 0;
+      border-bottom:1px solid rgba(255,255,255,.10);
     ">
 
       <div style="
         display:flex;
         justify-content:space-between;
-        align-items:center;
-        gap:15px;
+        align-items:flex-start;
+        gap:10px;
       ">
 
-        <span style="
-          font-size:18px;
-          font-weight:bold;
-        ">
-          TOTAL
-        </span>
+        <div style="min-width:0;">
 
-        <span style="
-          color:#e10606;
-          font-size:22px;
-          font-weight:bold;
+          <div style="
+            font-size:17px;
+            font-weight:bold;
+            margin-bottom:6px;
+          ">
+            ${item.name}
+          </div>
+
+          <div style="
+            opacity:.65;
+            font-size:14px;
+          ">
+            Format : <strong>${item.quantity}</strong>
+          </div>
+
+        </div>
+
+        <strong style="
+          font-size:17px;
+          white-space:nowrap;
         ">
-          ${total.toFixed(2)} €
-        </span>
+          ${subtotal.toFixed(2)} €
+        </strong>
+
+      </div>
+
+      <div style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        margin-top:14px;
+      ">
+
+        <div style="display:flex; align-items:center;">
+
+          <button
+            onclick="decreaseItem(${index})"
+            style="
+              width:38px;
+              height:38px;
+              border:none;
+              border-radius:10px;
+              background:#222;
+              color:white;
+              font-size:22px;
+            "
+          >−</button>
+
+          <strong style="
+            display:inline-block;
+            width:40px;
+            text-align:center;
+            font-size:16px;
+          ">
+            ${item.count}
+          </strong>
+
+          <button
+            onclick="increaseItem(${index})"
+            style="
+              width:38px;
+              height:38px;
+              border:none;
+              border-radius:10px;
+              background:#e10606;
+              color:white;
+              font-size:22px;
+            "
+          >+</button>
+
+        </div>
+
+        <button
+          onclick="removeItem(${index})"
+          style="
+            padding:8px 11px;
+            border-radius:9px;
+            background:transparent;
+            color:#ff5555;
+            border:1px solid #ff5555;
+            font-size:12px;
+            font-weight:bold;
+          "
+        >
+          🗑️ SUPPRIMER
+        </button>
 
       </div>
 
@@ -3576,6 +3505,72 @@ const totalHTML = `
 
   `;
 
+});
+
+productsHTML += `</div>`;
+
+
+/* =========================
+   CALCUL + CARTE TOTAL
+========================= */
+
+let finalTotal = baseTotal;
+let discountHTML = "";
+
+if (deliveryMode === "meetup") {
+  finalTotal = Math.max(0, baseTotal - 10);
+  discountHTML = `
+    <div style="
+      margin-top:10px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      font-size:14px;
+      color:#ff8b8b;
+    ">
+      <span>Réduction Meet-Up</span>
+      <span>-10.00 €</span>
+    </div>
+  `;
+}
+
+const totalHTML = `
+
+  <div style="
+    width:100%;
+    box-sizing:border-box;
+    padding:18px;
+    margin:0 0 14px 0;
+    border-radius:18px;
+    background:rgba(15,15,15,.88);
+    border:1px solid rgba(225,6,6,.55);
+  ">
+
+    <div style="
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    ">
+
+      <span style="font-size:18px; font-weight:bold;">TOTAL</span>
+
+      <span id="cart-total-value" style="
+        color:#e10606;
+        font-size:22px;
+        font-weight:bold;
+      ">
+        ${finalTotal.toFixed(2)} €
+      </span>
+
+    </div>
+
+    <div id="discount-line">
+      ${discountHTML}
+    </div>
+
+  </div>
+
+`;
 
   /* =========================
      CARTE RÉCUPÉRATION
