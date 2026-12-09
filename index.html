@@ -3242,14 +3242,16 @@ function renderCart() {
   container.style.margin = "0";
 
 
+  function renderCart() {
+
+  const container = document.getElementById("cart-container"); // ← vérifie que c’est le bon id
+  if (!container) return;
+
   /* =========================
      PANIER VIDE
   ========================= */
-
   if (cart.length === 0) {
-
     container.innerHTML = `
-
       <div style="
         text-align:center;
         padding:45px 20px;
@@ -3257,327 +3259,131 @@ function renderCart() {
         border:none;
         box-shadow:none;
       ">
-
-        <div style="
-          font-size:55px;
-          margin-bottom:15px;
-        ">
-          🛒
-        </div>
-
-        <h2 style="
-          margin:0 0 10px;
-        ">
-          TON PANIER EST VIDE
-        </h2>
-
-        <p style="
-          opacity:.65;
-          margin:0;
-        ">
+        <div style="font-size:55px; margin-bottom:15px;">🛒</div>
+        <h2 style="margin:0 0 10px;">TON PANIER EST VIDE</h2>
+        <p style="opacity:.65; margin:0;">
           Les produits sélectionnés apparaîtront ici.
         </p>
-
       </div>
-
     `;
-
     return;
   }
 
-
   /* =========================
-     CALCUL TOTAL
+     CARTE PRODUITS
   ========================= */
-
-  /* =========================
-   CALCUL DU TOTAL
-========================= */
-
-let baseTotal = 0;
-
-cart.forEach(function(item) {
-  baseTotal += item.price * item.count;
-});
-
-let finalTotal = baseTotal;
-let discountHTML = "";
-
-if (deliveryMode === "meetup") {
-  finalTotal = Math.max(0, baseTotal - 10);
-  discountHTML = `
+  let productsHTML = `
     <div style="
-      margin-top:10px;
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      font-size:14px;
-      color:#ff8b8b;
+      width:100%;
+      box-sizing:border-box;
+      padding:18px;
+      margin:0 0 14px 0;
+      border-radius:18px;
+      background:rgba(15,15,15,.88);
+      border:1px solid rgba(225,6,6,.55);
+      box-shadow:none;
     ">
-      <span>Réduction Meet-Up</span>
-      <span>-10.00 €</span>
-    </div>
   `;
-}
 
-/* =========================
-   CARTE TOTAL
-========================= */
+  let baseTotal = 0;
 
-const totalHTML = `
+  cart.forEach(function(item, index) {
+    const subtotal = item.price * item.count;
+    baseTotal += subtotal;
 
-  <div style="
-    width:100%;
-    box-sizing:border-box;
-    padding:18px;
-    margin:0 0 14px 0;
-    border-radius:18px;
-    background:rgba(15,15,15,.88);
-    border:1px solid rgba(225,6,6,.55);
-    box-shadow:none;
-  ">
+    productsHTML += `
+      <div style="padding:15px 0; border-bottom:1px solid rgba(255,255,255,.10);">
 
-    <div style="
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      gap:15px;
-    ">
-
-      <span style="
-        font-size:18px;
-        font-weight:bold;
-      ">
-        TOTAL
-      </span>
-
-      <span id="cart-total-value" style="
-        color:#e10606;
-        font-size:22px;
-        font-weight:bold;
-      ">
-        ${finalTotal.toFixed(2)} €
-      </span>
-
-    </div>
-
-    <div id="discount-line">
-      ${discountHTML}
-    </div>
-
-  </div>
-
-`;
-
-
-  /* =========================
-   CARTE PRODUITS
-========================= */
-
-let productsHTML = `
-
-  <div style="
-    width:100%;
-    box-sizing:border-box;
-    padding:18px;
-    margin:0 0 14px 0;
-    border-radius:18px;
-    background:rgba(15,15,15,.88);
-    border:1px solid rgba(225,6,6,.55);
-    box-shadow:none;
-  ">
-
-`;
-
-let baseTotal = 0;
-
-cart.forEach(function(item, index) {
-
-  const subtotal = item.price * item.count;
-  baseTotal += subtotal;
-
-  productsHTML += `
-
-    <div style="
-      padding:15px 0;
-      border-bottom:1px solid rgba(255,255,255,.10);
-    ">
-
-      <div style="
-        display:flex;
-        justify-content:space-between;
-        align-items:flex-start;
-        gap:10px;
-      ">
-
-        <div style="min-width:0;">
-
-          <div style="
-            font-size:17px;
-            font-weight:bold;
-            margin-bottom:6px;
-          ">
-            ${item.name}
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+          <div style="min-width:0;">
+            <div style="font-size:17px; font-weight:bold; margin-bottom:6px;">
+              ${item.name}
+            </div>
+            <div style="opacity:.65; font-size:14px;">
+              Format : <strong>${item.quantity}</strong>
+            </div>
           </div>
-
-          <div style="
-            opacity:.65;
-            font-size:14px;
-          ">
-            Format : <strong>${item.quantity}</strong>
-          </div>
-
+          <strong style="font-size:17px; white-space:nowrap;">
+            ${subtotal.toFixed(2)} €
+          </strong>
         </div>
 
-        <strong style="
-          font-size:17px;
-          white-space:nowrap;
-        ">
-          ${subtotal.toFixed(2)} €
-        </strong>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
+          <div style="display:flex; align-items:center;">
+            <button onclick="decreaseItem(${index})" style="
+              width:38px; height:38px; border:none; border-radius:10px;
+              background:#222; color:white; font-size:22px;
+            ">−</button>
 
+            <strong style="display:inline-block; width:40px; text-align:center; font-size:16px;">
+              ${item.count}
+            </strong>
+
+            <button onclick="increaseItem(${index})" style="
+              width:38px; height:38px; border:none; border-radius:10px;
+              background:#e10606; color:white; font-size:22px;
+            ">+</button>
+          </div>
+
+          <button onclick="removeItem(${index})" style="
+            padding:8px 11px; border-radius:9px; background:transparent;
+            color:#ff5555; border:1px solid #ff5555; font-size:12px; font-weight:bold;
+          ">🗑️ SUPPRIMER</button>
+        </div>
       </div>
+    `;
+  });
 
+  productsHTML += `</div>`;
+
+  /* =========================
+     CALCUL + CARTE TOTAL
+  ========================= */
+  let finalTotal = baseTotal;
+  let discountHTML = "";
+
+  if (deliveryMode === "meetup") {
+    finalTotal = Math.max(0, baseTotal - 10);
+    discountHTML = `
       <div style="
+        margin-top:10px;
         display:flex;
         justify-content:space-between;
         align-items:center;
-        margin-top:14px;
+        font-size:14px;
+        color:#ff8b8b;
       ">
-
-        <div style="display:flex; align-items:center;">
-
-          <button
-            onclick="decreaseItem(${index})"
-            style="
-              width:38px;
-              height:38px;
-              border:none;
-              border-radius:10px;
-              background:#222;
-              color:white;
-              font-size:22px;
-            "
-          >−</button>
-
-          <strong style="
-            display:inline-block;
-            width:40px;
-            text-align:center;
-            font-size:16px;
-          ">
-            ${item.count}
-          </strong>
-
-          <button
-            onclick="increaseItem(${index})"
-            style="
-              width:38px;
-              height:38px;
-              border:none;
-              border-radius:10px;
-              background:#e10606;
-              color:white;
-              font-size:22px;
-            "
-          >+</button>
-
-        </div>
-
-        <button
-          onclick="removeItem(${index})"
-          style="
-            padding:8px 11px;
-            border-radius:9px;
-            background:transparent;
-            color:#ff5555;
-            border:1px solid #ff5555;
-            font-size:12px;
-            font-weight:bold;
-          "
-        >
-          🗑️ SUPPRIMER
-        </button>
-
+        <span>Réduction Meet-Up</span>
+        <span>-10.00 €</span>
       </div>
+    `;
+  }
 
-    </div>
-
-  `;
-
-});
-
-productsHTML += `</div>`;
-
-
-/* =========================
-   CALCUL + CARTE TOTAL
-========================= */
-
-let finalTotal = baseTotal;
-let discountHTML = "";
-
-if (deliveryMode === "meetup") {
-  finalTotal = Math.max(0, baseTotal - 10);
-  discountHTML = `
+  const totalHTML = `
     <div style="
-      margin-top:10px;
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-      font-size:14px;
-      color:#ff8b8b;
+      width:100%;
+      box-sizing:border-box;
+      padding:18px;
+      margin:0 0 14px 0;
+      border-radius:18px;
+      background:rgba(15,15,15,.88);
+      border:1px solid rgba(225,6,6,.55);
+      box-shadow:none;
     ">
-      <span>Réduction Meet-Up</span>
-      <span>-10.00 €</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:15px;">
+        <span style="font-size:18px; font-weight:bold;">TOTAL</span>
+        <span id="cart-total-value" style="color:#e10606; font-size:22px; font-weight:bold;">
+          ${finalTotal.toFixed(2)} €
+        </span>
+      </div>
+      <div id="discount-line">${discountHTML}</div>
     </div>
   `;
-}
-
-const totalHTML = `
-
-  <div style="
-    width:100%;
-    box-sizing:border-box;
-    padding:18px;
-    margin:0 0 14px 0;
-    border-radius:18px;
-    background:rgba(15,15,15,.88);
-    border:1px solid rgba(225,6,6,.55);
-  ">
-
-    <div style="
-      display:flex;
-      justify-content:space-between;
-      align-items:center;
-    ">
-
-      <span style="font-size:18px; font-weight:bold;">TOTAL</span>
-
-      <span id="cart-total-value" style="
-        color:#e10606;
-        font-size:22px;
-        font-weight:bold;
-      ">
-        ${finalTotal.toFixed(2)} €
-      </span>
-
-    </div>
-
-    <div id="discount-line">
-      ${discountHTML}
-    </div>
-
-  </div>
-
-`;
 
   /* =========================
      CARTE RÉCUPÉRATION
   ========================= */
-
   const recoveryHTML = `
-
     <div style="
       width:100%;
       box-sizing:border-box;
@@ -3589,286 +3395,104 @@ const totalHTML = `
       box-shadow:none;
     ">
 
-
       <h3 style="
-  margin:0 0 18px;
-  text-align:center;
-  font-family:Arial, Helvetica, sans-serif;
-  font-size:15px;
-  font-weight:700;
-  line-height:1;
-  white-space:nowrap;
-  letter-spacing:-0.3px;
-">
-  𝐶𝑜𝑚𝑚𝑒𝑛𝑡 𝑣𝑒𝑢𝑥-𝑡𝑢 𝑟𝑒́𝑐𝑢𝑝𝑒́𝑟𝑒𝑟 𝑡𝑎 𝑐𝑜𝑚𝑚𝑎𝑛𝑑𝑒 ?
-</h3>
-
-
-      <div style="
-        display:flex;
-        gap:10px;
+        margin:0 0 18px;
+        text-align:center;
+        font-family:Arial, Helvetica, sans-serif;
+        font-size:15px;
+        font-weight:700;
+        line-height:1;
+        white-space:nowrap;
+        letter-spacing:-0.3px;
       ">
+        Comment veux-tu récupérer ta commande ?
+      </h3>
 
+      <div style="display:flex; gap:10px;">
+        <button type="button" id="meetup-button" onclick="selectDeliveryMode('meetup')" style="
+          flex:1; min-height:62px; padding:10px; border-radius:14px;
+          border:2px solid #3b3b3b; background:#181818; color:white;
+          font-size:16px; font-weight:bold;
+        ">🏘️ Meet-Up</button>
 
-        <!-- MEET-UP -->
-
-        <button
-          type="button"
-          id="meetup-button"
-          onclick="selectDeliveryMode('meetup')"
-          style="
-            flex:1;
-            min-height:62px;
-            padding:10px;
-            border-radius:14px;
-            border:2px solid #3b3b3b;
-            background:#181818;
-            color:white;
-            font-size:16px;
-            font-weight:bold;
-          "
-        >
-          🏘️ Meet-Up
-        </button>
-
-
-        <!-- LIVRAISON -->
-
-        <button
-          type="button"
-          id="delivery-button"
-          onclick="selectDeliveryMode('delivery')"
-          style="
-            flex:1;
-            min-height:62px;
-            padding:10px;
-            border-radius:14px;
-            border:2px solid #3b3b3b;
-            background:#181818;
-            color:white;
-            font-size:16px;
-            font-weight:bold;
-          "
-        >
-          🚗 Livraison
-        </button>
-
+        <button type="button" id="delivery-button" onclick="selectDeliveryMode('delivery')" style="
+          flex:1; min-height:62px; padding:10px; border-radius:14px;
+          border:2px solid #3b3b3b; background:#181818; color:white;
+          font-size:16px; font-weight:bold;
+        ">🚗 Livraison</button>
       </div>
 
+      <div id="order-options" style="display:none; margin-top:22px;">
 
-      <!-- OPTIONS -->
-
-      <div
-        id="order-options"
-        style="
-          display:none;
-          margin-top:22px;
-        "
-      >
-
-
-        <!-- ADRESSE -->
-
-        <div
-          id="address-container"
-          style="
-            display:none;
-            margin-bottom:18px;
-          "
-        >
-
-          <label style="
-            display:block;
-            margin-bottom:8px;
-            font-weight:bold;
-            font-size:15px;
-          ">
+        <div id="address-container" style="display:none; margin-bottom:18px;">
+          <label style="display:block; margin-bottom:8px; font-weight:bold; font-size:15px;">
             🏠 Adresse de livraison
           </label>
-
-
-          <textarea
-            id="address"
-            placeholder="Ex : 12 rue ..., 33000 Bordeaux"
-            style="
-              width:100%;
-              min-height:100px;
-              box-sizing:border-box;
-              padding:14px;
-              border-radius:13px;
-              border:1px solid #444;
-              background:#111;
-              color:white;
-              font-size:16px;
-              resize:none;
-              outline:none;
-            "
-          ></textarea>
-
+          <textarea id="address" placeholder="Ex : 12 rue ..., 33000 Bordeaux" style="
+            width:100%; min-height:100px; box-sizing:border-box; padding:14px;
+            border-radius:13px; border:1px solid #444; background:#111; color:white;
+            font-size:16px; resize:none; outline:none;
+          "></textarea>
         </div>
 
-
-        <!-- HEURE -->
-
-        <label style="
-          display:block;
-          margin-bottom:8px;
-          font-weight:bold;
-          font-size:15px;
-        ">
+        <label style="display:block; margin-bottom:8px; font-weight:bold; font-size:15px;">
           ⏰ Heure souhaitée
         </label>
-
-
-        <input
-          type="time"
-          id="order-time"
-          style="
-            width:100%;
-            box-sizing:border-box;
-            padding:13px;
-            margin-bottom:18px;
-            border-radius:13px;
-            border:1px solid #444;
-            background:#111;
-            color:white;
-            font-size:16px;
-            outline:none;
-          "
-        >
-
-
-        <!-- TELEGRAM -->
-
-        <label style="
-          display:block;
-          margin-bottom:8px;
-          font-weight:bold;
-          font-size:15px;
+        <input type="time" id="order-time" style="
+          width:100%; box-sizing:border-box; padding:13px; margin-bottom:18px;
+          border-radius:13px; border:1px solid #444; background:#111; color:white;
+          font-size:16px; outline:none;
         ">
+
+        <label style="display:block; margin-bottom:8px; font-weight:bold; font-size:15px;">
           📲 Pseudo Telegram
         </label>
+        <input type="text" id="telegram" placeholder="@tonpseudo" style="
+          width:100%; box-sizing:border-box; padding:13px; margin-bottom:16px;
+          border-radius:13px; border:1px solid #444; background:#111; color:white;
+          font-size:16px; outline:none;
+        ">
 
+        <div id="order-help" style="
+          text-align:center; color:#ff8b8b; font-size:14px; line-height:1.4; margin:0 0 16px;
+        "></div>
 
-        <input
-          type="text"
-          id="telegram"
-          placeholder="@tonpseudo"
-          style="
-            width:100%;
-            box-sizing:border-box;
-            padding:13px;
-            margin-bottom:16px;
-            border-radius:13px;
-            border:1px solid #444;
-            background:#111;
-            color:white;
-            font-size:16px;
-            outline:none;
-          "
-        >
-
-
-        <!-- MESSAGE -->
-
-        <div
-          id="order-help"
-          style="
-            text-align:center;
-            color:#ff8b8b;
-            font-size:14px;
-            line-height:1.4;
-            margin:0 0 16px;
-          "
-        ></div>
-
-
-        <!-- COMMANDER -->
-
-        <button
-          type="button"
-          onclick="submitOrder()"
-          style="
-            width:100%;
-            padding:16px;
-            border:none;
-            border-radius:13px;
-            background:#e10606;
-            color:white;
-            font-size:18px;
-            font-weight:bold;
-            box-shadow:0 5px 18px rgba(225,6,6,.25);
-          "
-        >
-          📩 COMMANDER
-        </button>
-
+        <button type="button" onclick="submitOrder()" style="
+          width:100%; padding:16px; border:none; border-radius:13px;
+          background:#e10606; color:white; font-size:18px; font-weight:bold;
+          box-shadow:0 5px 18px rgba(225,6,6,.25);
+        ">📩 COMMANDER</button>
       </div>
-
     </div>
-
   `;
-
 
   /* =========================
      BOUTON VIDER
   ========================= */
-
   const clearButtonHTML = `
-
-    <button
-      onclick="clearCart()"
-      style="
-        width:100%;
-        margin-top:14px;
-        padding:13px;
-        border-radius:12px;
-        background:transparent;
-        color:#aaa;
-        border:1px solid #444;
-        font-weight:bold;
-      "
-    >
-      🗑️ VIDER LE PANIER
-    </button>
-
+    <button onclick="clearCart()" style="
+      width:100%; margin-top:14px; padding:13px; border-radius:12px;
+      background:transparent; color:#aaa; border:1px solid #444; font-weight:bold;
+    ">🗑️ VIDER LE PANIER</button>
   `;
-
 
   /* =========================
      AFFICHAGE FINAL
   ========================= */
-
   container.innerHTML = `
-
-    <div style="
-      width:100%;
-      background:transparent;
-      border:none;
-      box-shadow:none;
-      padding:0;
-      margin:0;
-    ">
-
-      
-
+    <div style="width:100%; background:transparent; border:none; box-shadow:none; padding:0; margin:0;">
       ${productsHTML}
-
       ${totalHTML}
-
       ${recoveryHTML}
-
       ${clearButtonHTML}
-
     </div>
-
   `;
-
 }
+
+
 /* =========================
    CHOIX MEET-UP / LIVRAISON
 ========================= */
-
 function selectDeliveryMode(mode) {
 
   deliveryMode = mode;
@@ -3883,7 +3507,7 @@ function selectDeliveryMode(mode) {
 
   if (!meetupButton || !deliveryButton || !options) return;
 
-  // Reset style des boutons
+  // Reset
   meetupButton.style.background = "#181818";
   meetupButton.style.borderColor = "#3b3b3b";
   meetupButton.style.boxShadow = "none";
@@ -3892,10 +3516,8 @@ function selectDeliveryMode(mode) {
   deliveryButton.style.borderColor = "#3b3b3b";
   deliveryButton.style.boxShadow = "none";
 
-  // Afficher les options
   options.style.display = "block";
 
-  // Calcul du total de base
   let baseTotal = 0;
   cart.forEach(function(item) {
     baseTotal += item.price * item.count;
@@ -3904,9 +3526,7 @@ function selectDeliveryMode(mode) {
   let finalTotal = baseTotal;
   let discountHTML = "";
 
-  // ========== MEET-UP ==========
   if (mode === "meetup") {
-
     meetupButton.style.background = "linear-gradient(135deg, #a00000, #e10606)";
     meetupButton.style.borderColor = "#ff5555";
     meetupButton.style.boxShadow = "0 0 18px rgba(225,6,6,.35)";
@@ -3931,9 +3551,7 @@ function selectDeliveryMode(mode) {
     `;
   }
 
-  // ========== LIVRAISON ==========
   if (mode === "delivery") {
-
     deliveryButton.style.background = "linear-gradient(135deg, #a00000, #e10606)";
     deliveryButton.style.borderColor = "#ff5555";
     deliveryButton.style.boxShadow = "0 0 18px rgba(225,6,6,.35)";
@@ -3945,16 +3563,13 @@ function selectDeliveryMode(mode) {
     discountHTML = "";
   }
 
-  // Mise à jour du total + de la ligne de réduction
   if (totalElement) {
     totalElement.textContent = finalTotal.toFixed(2) + " €";
   }
-
   if (discountLine) {
     discountLine.innerHTML = discountHTML;
   }
 }
-
 
 /* =========================
    AUGMENTER
